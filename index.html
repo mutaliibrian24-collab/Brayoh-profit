@@ -1,3 +1,35 @@
-<title>Brayoh Profit - Deriv Trading</title>
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brayoh Profit</title>
+</head>
+<body style="background:#111;color:white;font-family:Arial;text-align:center;padding:20px">
 <h2>Brayoh Profit</h2>
-<p>Connect your Deriv account safely - Trade Even / Odd + Bot</p>
+<p>Connect your Deriv account safely</p>
+<div style="background:#222;padding:20px;border-radius:10px;max-width:400px;margin:auto">
+<button onclick="login()" style="background:#ff444f;color:white;border:none;padding:12px;width:100%;border-radius:8px">Login with Deriv</button>
+<p id="bal">Balance: -</p>
+<p>Market: Volatility 75</p>
+<button onclick="trade('DIGITEVEN')" style="background:#00a651;color:white;border:none;padding:12px;width:48%;border-radius:8px">Even</button>
+<button onclick="trade('DIGITODD')" style="background:#ff444f;color:white;border:none;padding:12px;width:48%;border-radius:8px">Odd</button>
+<br><br>
+<button onclick="startBot()" style="background:#00a651;color:white;border:none;padding:12px;width:100%;border-radius:8px">Start Bot</button>
+<button onclick="stopBot()" style="background:#444;color:white;border:none;padding:12px;width:100%;border-radius:8px">Stop Bot</button>
+<p id="status">Bot: Stopped</p>
+</div>
+<script>
+const APP_ID=80812;
+let token=new URLSearchParams(location.search).get('token1');
+let running=false;
+let ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id='+APP_ID);
+function login(){location.href='https://oauth.deriv.com/oauth2/authorize?app_id='+APP_ID;}
+ws.onopen=()=>{if(token)ws.send(JSON.stringify({authorize:token}));};
+ws.onmessage=(m)=>{let d=JSON.parse(m.data);if(d.authorize)document.getElementById('bal').innerText='Balance: '+d.authorize.balance+' '+d.authorize.currency;if(d.buy&&running)setTimeout(bot,1000);};
+function trade(t){ws.send(JSON.stringify({buy:1,price:0.35,parameters:{amount:0.35,basis:'stake',contract_type:t,currency:'USD',duration:1,duration_unit:'t',symbol:'R_75'}}));}
+function bot(){if(!running)return;trade('DIGITEVEN');}
+function startBot(){running=true;document.getElementById('status').innerText='Bot: Running...';bot();}
+function stopBot(){running=false;document.getElementById('status').innerText='Bot: Stopped';}
+</script>
+</body>
+</html>
