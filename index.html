@@ -23,7 +23,7 @@ const APP_ID='35mN0SHbvs2TEdLK0bKF6'
 let token=new URLSearchParams(location.search).get('token1');
 let running=false;
 let ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id='+APP_ID);
-function login(){location.href='https://oauth.deriv.com/oauth2/authorize?app_id='+APP_ID;}
+function login(){location.href='https://oauth.deriv.com/oauth2/authorize?app_id='+APP_ID+'&l=en&redirect_uri='+encodeURIComponent(location.origin+'/');}
 ws.onopen=()=>{if(token)ws.send(JSON.stringify({authorize:token}));};
 ws.onmessage=(m)=>{let d=JSON.parse(m.data);if(d.authorize)document.getElementById('bal').innerText='Balance: '+d.authorize.balance+' '+d.authorize.currency;if(d.buy&&running)setTimeout(bot,1000);};
 function trade(t){ws.send(JSON.stringify({buy:1,price:0.35,parameters:{amount:0.35,basis:'stake',contract_type:t,currency:'USD',duration:1,duration_unit:'t',symbol:'R_75'}}));}
